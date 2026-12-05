@@ -1,0 +1,142 @@
+/* El acento cambia por módulo. Las superficies y los componentes se comparten. */
+.administracion {
+  color-scheme: dark;
+  --fondo: #131c1d;
+  --superficie: #1b292a;
+  --lateral: #172425;
+  --entrada: #142121;
+  --borde: #334849;
+  --tinta: #f4f8f7;
+  --suave: #b3c5c3;
+  --acento: #75e2cb;
+  --sobre-acento: #102522;
+  --verde: #285f55;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.administracion[data-tema="ventas"] {
+  --fondo: #181320; --superficie: #231b30; --lateral: #1d1728;
+  --entrada: #191322; --borde: #3c304c; --acento: #d3b8ff; --sobre-acento: #251739; --suave: #c2b8d0;
+}
+.administracion[data-tema="pedidos"] {
+  --fondo: #121b20; --superficie: #1a282f; --lateral: #17242a;
+  --entrada: #131f25; --borde: #324751; --acento: #72ddfa; --sobre-acento: #102a36; --suave: #afc5cf;
+}
+.administracion[data-tema="usuarios"] {
+  --fondo: #20151d; --superficie: #2d1e2a; --lateral: #261a24;
+  --entrada: #21161f; --borde: #493143; --acento: #f7afd7; --sobre-acento: #3b1b30; --suave: #d4bbce;
+}
+.administracion[data-tema="reportes"] {
+  --fondo: #1e1a13; --superficie: #2a241a; --lateral: #252017;
+  --entrada: #1e1913; --borde: #453b2b; --acento: #f6d28e; --sobre-acento: #362815; --suave: #ccbea5;
+}
+.administracion[data-tema="tienda"] {
+  --fondo: #132019; --superficie: #1b2d22; --lateral: #18271e;
+  --entrada: #14231a; --borde: #344c3e; --acento: #9de1ad; --sobre-acento: #16311d; --suave: #b7cbbd;
+}
+.administracion[data-tema="acceso"] {
+  --fondo: #151a2b; --superficie: #1d2337; --borde: #3a4463; --acento: #aec4ff;
+  --sobre-acento: #162447; --suave: #bac4df; --entrada: #13192b;
+  grid-template-columns: minmax(0, 1fr);
+  background: radial-gradient(ellipse at bottom left, #28345a, transparent 62%), var(--fondo);
+}
+.administracion a { color: var(--acento); }
+.administracion .marca { color: var(--tinta); line-height: 1.12; }
+.administracion .marca-icono { background: #f3d28a; color: #342915; width: 38px; height: 38px; }
+.lateral { padding: 1.25rem .85rem; background: var(--lateral); border-right: 1px solid var(--borde); }
+.lateral .marca { margin-left: .35rem; }
+.lateral nav { display: grid; gap: .24rem; margin-block: 1.65rem 1.2rem; }
+.lateral nav a, .lateral .salir {
+  color: var(--suave); padding: .57rem .65rem; border-radius: 8px;
+  display: flex; align-items: center; gap: .6rem; font-weight: 650; font-size: .9rem;
+}
+.lateral nav a:hover, .lateral nav a[aria-current] {
+  background: color-mix(in srgb, var(--acento) 12%, var(--lateral)); color: var(--acento); text-decoration: none;
+}
+.icono-menu { width: 1.3rem; text-align: center; color: var(--acento); flex: 0 0 auto; }
+.barra {
+  min-height: 63px; padding: .7rem clamp(1rem, 4vw, 2.3rem); background: var(--lateral);
+  border-bottom: 1px solid var(--borde); display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: .5rem 1rem; color: var(--suave); font-size: .9rem;
+}
+.barra a { font-weight: 700; }
+[data-tema="acceso"] .barra { background: transparent; }
+.espacio { padding: clamp(1rem, 3.5vw, 2.3rem); width: min(100%, 1360px); margin-inline: auto; }
+.espacio > .encabezado { display: block; margin-bottom: 1.45rem; }
+.espacio > .encabezado h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); margin: .35rem 0; }
+.administracion .etiqueta { color: var(--acento); }
+.administracion .tarjeta, .administracion dialog { color: var(--tinta); background: var(--superficie); border-color: var(--borde); }
+.administracion .tarjeta h2 { font-size: 1.18rem; letter-spacing: -.015em; }
+.administracion button, .administracion .boton { background: var(--acento); color: var(--sobre-acento); }
+.administracion button:hover, .administracion .boton:hover { filter: brightness(1.13); }
+.administracion .secundario { background: transparent; color: var(--acento); border-color: var(--borde); }
+.administracion .secundario:hover { background: var(--entrada); }
+.administracion .peligro { color: #ffafb8; }
+.administracion input:not([type=checkbox]), .administracion select, .administracion textarea {
+  background: var(--entrada); color: var(--tinta); border-color: var(--borde);
+}
+.administracion input::placeholder, .administracion textarea::placeholder { color: var(--suave); opacity: .85; }
+.administracion th {
+  background: color-mix(in srgb, var(--acento) 9%, var(--superficie)); color: var(--acento); white-space: nowrap;
+}
+.administracion th, .administracion td { padding: .72rem .68rem; }
+.administracion tbody tr:hover { background: var(--entrada); }
+.administracion .estado { background: var(--entrada); color: var(--acento); white-space: nowrap; }
+.administracion td button, .administracion td a { font-size: .88rem; }
+.administracion td button { padding: .35rem .65rem; }
+.administracion td select { font-size: .875rem; padding: .38rem; }
+.administracion .filtros { margin-bottom: 0; }
+.administracion .filtros .acciones { align-self: end; }
+.administracion .encabezado.acciones { justify-content: flex-start; }
+.administracion #aviso { color: var(--tinta); background: var(--lateral); border: 1px solid var(--borde); }
+.resultados { margin-top: 1rem; }
+.modulos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); }
+.modulos a { display: grid; gap: .25rem; color: var(--tinta); align-content: start; }
+.modulos a:hover { border-color: var(--acento); text-decoration: none; }
+.modulos p { color: var(--suave); margin: 0; }
+.modulos .icono-menu { font-size: 1.25rem; margin-bottom: .5rem; }
+.indicador { display: grid; gap: .26rem; }
+.indicador span { font-size: .925rem; color: var(--suave); }
+.indicador strong { color: var(--tinta); font-size: 1.6rem; }
+.datos-registro { margin: 0; }
+.datos-registro dt { color: var(--suave); font-size: .875rem; }
+.datos-registro dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.resumen-admin { display: grid; gap: .4rem; margin: 1rem 0; }
+.resumen-admin div { display: flex; justify-content: space-between; gap: .5rem; }
+.resumen-admin dd { margin: 0; font-weight: 700; }
+.resumen-admin .total { border-top: 1px solid var(--borde); padding-top: .6rem; color: var(--acento); }
+.grafico { display: flex; overflow-x: auto; gap: .65rem; padding: 1rem .1rem; }
+.barra-grafico { flex: 1 0 84px; min-width: 84px; display: grid; text-align: center; gap: .3rem; }
+.barra-grafico span { font-size: .875rem; color: var(--suave); }
+.columna-grafico { height: 135px; display: flex; align-items: end; border-bottom: 1px solid var(--borde); }
+.columna-grafico i { height: var(--altura); min-height: 3px; width: min(60%, 64px); margin-inline: auto; border-radius: 6px 6px 0 0; background: linear-gradient(#6fe4bd, #258265); }
+.lista-lineas { display: grid; gap: .7rem; margin-bottom: .5rem; }
+.linea { display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr) auto; align-items: end; gap: .6rem; }
+.bloque-operacion { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding-bottom: 1rem; border-bottom: 1px solid var(--borde); }
+.bloque-operacion h2 { margin-bottom: 0; }
+.formulario-cuenta { max-width: 620px; margin-inline: auto; }
+.acceso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); align-items: center; gap: clamp(1.5rem, 8vw, 8rem); min-height: calc(100dvh - 64px); }
+.acceso .bienvenida h1 { max-width: 600px; font-size: clamp(2.15rem, 5vw, 4.2rem); margin-top: .65rem; }
+.bienvenida p, .bienvenida ul { color: var(--suave); }
+.bienvenida ul { padding-left: 1.25rem; }
+.bienvenida li + li { margin-top: .45rem; }
+.ficha-tienda { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.foto-tienda { width: 100%; max-width: 400px; max-height: 205px; object-fit: cover; border-radius: 9px; }
+.boton-menu { display: none; }
+@media (min-width: 1250px) {
+  [data-vista="productos"] .filtros { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+}
+@media (max-width: 850px) {
+  .administracion { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .lateral { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; border-right: 0; border-bottom: 1px solid var(--borde); }
+  .lateral nav { width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin: .2rem 0; }
+  .lateral[data-menu="cerrado"] nav, .lateral[data-menu="cerrado"] .salir { display: none; }
+  .boton-menu { display: inline-flex; }
+}
+@media (max-width: 690px) {
+  .acceso, .ficha-tienda { grid-template-columns: minmax(0, 1fr); }
+  .acceso { min-height: auto; }
+  .bienvenida ul { display: none; }
+}
+@media (max-width: 450px) { .linea { grid-template-columns: minmax(0, 1fr); } }

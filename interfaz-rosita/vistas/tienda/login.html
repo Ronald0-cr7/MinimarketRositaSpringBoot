@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../recursos/producto.svg" type="image/svg+xml">
+  <title>Mi cuenta | Minimarket Rosita</title>
+  <link rel="stylesheet" href="../../estilos/base.css">
+  <link rel="stylesheet" href="../../estilos/tienda.css">
+  <script src="../../js/api/api.js"></script>
+<script src="../../js/api/auth-api.js"></script>
+<script src="../../js/api/clientes-api.js?v=2"></script>
+<script src="../../js/api/carrito-api.js"></script>
+  <script defer src="../../js/datos.js"></script>
+  <script defer src="../../js/comun.js"></script>
+  <script defer src="../../js/tienda.js"></script>
+  <script defer src="../../js/api/categorias-api.js"></script>
+  <script defer src="../../js/api/productos-api.js"></script>
+  <script defer src="../../js/api/pedidos-api.js"></script>
+  <script defer src="../../js/api/pagos-api.js"></script>
+</head>
+<body class="tienda">
+<div class="franja"><div class="contenedor">Recojo en tienda y delivery <span>Minimarket Rosita</span></div></div>
+<header class="cabecera"><div class="contenedor cabecera-interior">
+  <a class="marca" href="inicio.html"><span class="marca-icono" aria-hidden="true">✿</span><span>Minimarket <strong>Rosita</strong></span></a>
+  <nav aria-label="Tienda virtual"><a href="inicio.html">Inicio</a>
+    <a href="catalogo.html">Productos</a>
+    <a href="mis-pedidos.html">Mis pedidos</a>
+    <a href="login.html" aria-current="page">Mi cuenta</a>
+    <a href="carrito.html">Carrito</a></nav>
+</div></header>
+<main class="acceso-tienda" data-seccion="login" data-ruta="">
+  <section class="acceso-imagen"><span class="etiqueta">MINIMARKET ROSITA</span><h1>¡Bienvenido<br>de nuevo!</h1><p>Tu pedido, cerca de casa.</p></section>
+  <section class="acceso-panel"><div id="contenido"></div></section>
+</main>
+<footer><div class="contenedor pie"><div class="marca"><span class="marca-icono" aria-hidden="true">✿</span><span>Minimarket <strong>Rosita</strong></span></div><a href="../../vistas/admin/login.html">Administración</a></div></footer>
+<p id="aviso" role="status"></p>
+</body>
+</html>

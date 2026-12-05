@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../recursos/producto.svg" type="image/svg+xml">
+  <title>Usuarios | Minimarket Rosita</title>
+  <link rel="stylesheet" href="../../estilos/base.css">
+  <link rel="stylesheet" href="../../estilos/administracion.css">
+    <script defer src="../../js/api/api.js"></script>
+  <script defer src="../../js/api/auth-api.js"></script>
+  <script defer src="../../js/api/categorias-api.js"></script>
+  <script defer src="../../js/api/productos-api.js"></script>
+  <script defer src="../../js/api/ventas-api.js"></script>
+  <script defer src="../../js/api/pedidos-api.js"></script>
+  <script defer src="../../js/datos.js"></script>
+  <script defer src="../../js/comun.js"></script>
+  <script defer src="../../js/seguridad-admin.js"></script>
+</head>
+<body class="administracion" data-tema="usuarios" hidden>
+<aside class="lateral"><a class="marca" href="panel.html"><span class="marca-icono" aria-hidden="true">R</span><span>Minimarket <strong>Rosita</strong></span></a>
+  <button type="button" class="boton-menu secundario" aria-controls="navegacion-admin" aria-expanded="false">Menú</button><nav id="navegacion-admin" aria-label="Administración"><a href="panel.html">Panel de administración</a>
+    <a href="productos.html">Inventario</a>
+    <a href="ventas.html">Ventas</a>
+    <a href="pedidos.html">Pedidos</a>
+    <a href="dashboard-ventas.html">Dashboard de ventas</a>
+    <a href="dashboard-pedidos.html">Dashboard de pedidos</a>
+    <a href="reportes.html">Centro de reportes</a>
+    <a href="usuarios.html" aria-current="page">Usuarios</a>
+    <a href="tienda.html">Información de la tienda</a></nav>
+  <a class="salir" href="login.html" data-logout>Cerrar sesión</a>
+</aside>
+<div class="area">
+  <header class="barra"><span>Minimarket Rosita / Administración</span><a href="../tienda/inicio.html">Ver tienda virtual</a></header>
+  <main class="espacio ">
+    <div class="encabezado"><span class="etiqueta">MINIMARKET ROSITA</span><h1>Usuarios</h1><p class="mensaje">Administra las cuentas con acceso al panel.</p></div>
+    <section id="contenido" data-vista="usuarios"></section>
+  </main>
+</div>
+<p id="aviso" role="status"></p>
+</body>
+</html>

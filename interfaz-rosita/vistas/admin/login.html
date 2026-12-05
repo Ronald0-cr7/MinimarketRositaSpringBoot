@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../recursos/producto.svg" type="image/svg+xml">
+  <title>Acceso administrativo | Minimarket Rosita</title>
+  <link rel="stylesheet" href="../../estilos/base.css">
+  <link rel="stylesheet" href="../../estilos/administracion.css">
+  <script defer src="../../js/datos.js"></script>
+  <script defer src="../../js/comun.js"></script>
+  <script defer src="../../js/administracion.js"></script>
+  <script defer src="../../js/formularios.js"></script>
+  <script defer src="../../js/indicadores.js"></script>
+  <script src="../../js/api/api.js"></script>
+<script src="../../js/api/auth-api.js"></script>
+</head>
+<body class="administracion" data-tema="acceso">
+
+<div class="area">
+  <header class="barra"><span class="marca"><span class="marca-icono" aria-hidden="true">R</span><span>Minimarket <strong>Rosita</strong></span></span><a href="../tienda/inicio.html">Ver tienda virtual</a></header>
+  <main class="espacio acceso">
+    <section class="bienvenida">
+      <span class="etiqueta">MINIMARKET ROSITA</span>
+      <h1>Todo lo que necesitas.<br>En un solo lugar.</h1>
+      <p>Gestiona tu minimarket desde el panel administrativo.</p>
+      <ul><li>Inventario y existencias</li><li>Ventas presenciales</li><li>Pedidos de la tienda virtual</li></ul>
+    </section>
+    <section id="contenido" data-vista="login"></section>
+  </main>
+</div>
+<p id="aviso" role="status"></p>
+</body>
+</html>

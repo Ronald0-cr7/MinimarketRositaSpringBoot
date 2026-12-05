@@ -1,0 +1,15 @@
+**
+!MinimarketRositaBackend/
+!MinimarketRositaBackend/pom.xml
+!MinimarketRositaBackend/src/
+!MinimarketRositaBackend/src/**
+!interfaz-rosita/
+!interfaz-rosita/index.html
+!interfaz-rosita/estilos/
+!interfaz-rosita/estilos/**
+!interfaz-rosita/js/
+!interfaz-rosita/js/**
+!interfaz-rosita/recursos/
+!interfaz-rosita/recursos/**
+!interfaz-rosita/vistas/
+!interfaz-rosita/vistas/**

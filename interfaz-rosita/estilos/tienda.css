@@ -1,0 +1,162 @@
+/* La tienda usa el azul oscuro y el turquesa de las vistas JSP. */
+.tienda {
+  color-scheme: dark;
+  --fondo: #101c2e;
+  --superficie: #1b2b40;
+  --entrada: #111e31;
+  --borde: #344960;
+  --tinta: #f1f7ff;
+  --suave: #becde0;
+  --verde: #65e1d6;
+  --bosque: #102635;
+  --rosa: #ff91b1;
+  --boton: #086f74;
+  --radio: 12px;
+}
+.contenedor { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+.franja { background: linear-gradient(100deg,#173845,#08656a); color: white; padding: .36rem 0; font-size: .875rem; }
+.franja .contenedor, .cabecera-interior, .pie { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1.15rem; }
+.cabecera { background: #111d2e; border-bottom: 2px solid transparent; border-image: repeating-linear-gradient(90deg,#ebba78 0 14px,#a3d7c1 14px 28px,#ef9bb2 28px 42px,#8ccbd9 42px 56px) 1; }
+.cabecera-interior, .pie { padding-block: .8rem; }
+.cabecera nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.cabecera nav a { color: var(--tinta); padding: .48rem .62rem; border-radius: 7px; font-size: .9rem; font-weight: 650; }
+.cabecera nav a[aria-current], .cabecera nav a:hover { background: #20354a; color: var(--verde); text-decoration: none; }
+.cabecera nav a[href$="carrito.html"] { background: var(--boton); color: white; }
+.tienda .marca-icono { background: #ea5985; color: #fff; }
+.tienda .marca strong { color: var(--verde); display: block; line-height: 1.1; }
+.tienda .tarjeta, .tienda dialog { background: var(--superficie); color: var(--tinta); border-color: var(--borde); }
+.tienda button, .tienda .boton { background: var(--boton); color: white; }
+.tienda button:hover, .tienda .boton:hover { background: #0b787d; }
+.tienda .secundario { background: transparent; color: var(--verde); border-color: var(--borde); }
+.tienda .secundario:hover { background: var(--bosque); }
+.tienda .peligro { color: #ffb0c6; }
+.tienda input:not([type=checkbox],[type=radio]), .tienda select, .tienda textarea { background: var(--entrada); color: var(--tinta); border-color: var(--borde); }
+.tienda input::placeholder { color: #a5b6cb; }
+.tienda th, .tienda .estado { background: #22374d; color: var(--tinta); }
+.tienda main { padding-block: 2.1rem 3.4rem; min-height: 68vh; }
+.tienda main[data-seccion="inicio"] { padding-top: 0; }
+.portada {
+  min-height: 480px; width: 100vw; margin-left: calc((100% - 100vw) / 2);
+  display: grid; align-items: center; color: white;
+  background: linear-gradient(90deg,#0e1b16ed,#0e1b1680 48%,#0e1b161f 83%),
+    var(--foto-portada,url("../recursos/hero-minimarket-rosita.png")) center / cover;
+}
+.tienda:has(.portada, .carrusel-categorias) { overflow-x: clip; }
+.portada-texto { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; padding-block: 3rem; }
+.portada .etiqueta { color: #ffdb92; }
+.portada h1 { font-size: clamp(2.25rem,6vw,4.5rem); margin-block: .5rem 1rem; }
+.portada em { font-style: normal; }
+.portada p { max-width: 440px; }
+.carrusel-categorias {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1856px, calc(100vw - clamp(2rem, 5vw, 5rem)));
+  margin-top: 1rem;
+  aspect-ratio: 3.2 / 1;
+  min-height: 180px;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  background: #111d2e;
+  box-shadow: 0 14px 36px #050b1466;
+  overflow: hidden;
+}
+.carrusel-banner { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.carrusel-categorias:has(.carrusel-portada:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0b1321ad, transparent 60%);
+}
+.carrusel-controles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.carrusel-controles button, .carrusel-controles a { position: absolute; pointer-events: auto; border-radius: 999px; }
+.carrusel-controles button.secundario {
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #ffffffa0;
+  background: #0c1525ad;
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.carrusel-controles button.secundario:hover { background: #0c1525; border-color: white; }
+.carrusel-controles [data-paso="-1"] { left: 2%; }
+.carrusel-controles [data-paso="1"] { right: 2%; }
+.carrusel-controles a.boton { left: 10%; bottom: 10%; padding: .65rem 1.35rem; background: white; color: #111d2e; box-shadow: 0 4px 14px #0005; }
+.carrusel-controles a.boton:hover { background: #eaf7f6; }
+.carrusel-controles :is(button, a):focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+.carrusel-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.busqueda { display: flex; gap: .55rem; max-width: 650px; margin: -1.4rem auto 0; position: relative; padding: .55rem; }
+.carrusel-categorias + .busqueda { margin-top: 1rem; }
+@media (max-width: 600px) {
+  .carrusel-categorias { border-radius: 12px; }
+  .carrusel-banner:not(.carrusel-portada) { object-fit: contain; object-position: center top; }
+  .carrusel-controles button.secundario { width: 2.25rem; height: 2.25rem; font-size: 1.5rem; }
+  .carrusel-controles a.boton { bottom: .55rem; padding: .35rem .7rem; }
+  .carrusel-categorias + .busqueda { margin-top: .75rem; }
+}
+.seccion { margin-top: 2.65rem; }
+.categorias, .productos { display: grid; gap: .95rem; }
+.categorias { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
+.categorias a { display: grid; justify-items: center; gap: .6rem; border: 1px solid var(--borde); border-radius: 9px; background: var(--superficie); padding: 1rem .5rem; color: var(--tinta); text-align: center; font-weight: 700; }
+.categorias span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #e7f4f4; font-size: 1.45rem; }
+.productos { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.producto { overflow: hidden; display: grid; grid-template-rows: auto 1fr; background: var(--superficie); border: 1px solid var(--borde); border-radius: 9px; }
+.producto-imagen { height: clamp(115px,15vw,190px); display: grid; place-items: center; background: #edf2f7; font-size: 4rem; }
+.producto:nth-child(even) .producto-imagen { background: #e4edf6; }
+.producto-imagen img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.producto-datos { padding: .9rem; display: flex; flex-direction: column; gap: .42rem; }
+.producto-datos p, .producto-datos h3 { margin: 0; }
+.producto-datos strong { color: #a9eda2; font-size: 1.1rem; }
+.producto-datos button { margin-top: auto; }
+.producto-datos .mensaje { font-size: .9rem; }
+.catalogo-resultados { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.informacion { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.informacion img { width: 100%; max-width: 350px; aspect-ratio: 5/3; object-fit: cover; border-radius: 9px; }
+.ventajas { border-block: 1px solid var(--borde); padding-block: 1.1rem; }
+.ventajas > div { padding-left: .8rem; border-left: 2px solid var(--rosa); }
+.tienda footer { background: #0b1423; border-top: 1px solid var(--borde); }
+.pedido { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 1rem; align-items: start; }
+.pedido-izquierda { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+.productos-carrito { display: grid; gap: .75rem; margin-block: .9rem; }
+.linea-carrito { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--borde); }
+.linea-carrito strong:first-child { flex: 1 0 9rem; }
+.linea-carrito .acciones { gap: .35rem; }
+.linea-carrito button { padding: .34rem .58rem; }
+.resumen-pedido dl { display: grid; gap: .55rem; margin: 1rem 0; }
+.resumen-pedido dl div { display: flex; justify-content: space-between; gap: .5rem; }
+.resumen-pedido dd { margin: 0; font-weight: 700; }
+.resumen-pedido .importe { border-top: 1px solid var(--borde); padding-top: .6rem; }
+.resumen-pedido button { width: 100%; }
+.entregas { border: 0; padding: 0; margin: 0; }
+.entregas legend { font-weight: 700; margin-bottom: .4rem; }
+.entregas label { display: flex; align-items: center; padding: .55rem; border-radius: 8px; border: 1px solid var(--borde); }
+.entregas label input { width: auto; padding: 0; accent-color: var(--verde); }
+.entregas label:has(:checked) { border-color: var(--verde); background: #183b46; }
+#direccion-entrega { display: grid; gap: .5rem; }
+.tienda #aviso { background: #143344; color: white; border: 1px solid var(--borde); }
+.tienda .acceso-tienda { width: 100%; padding: 0; display: grid; grid-template-columns: 1fr 1fr; min-height: 80vh; }
+.acceso-imagen { display: flex; justify-content: end; flex-direction: column; padding: clamp(1.4rem,5vw,4rem); background: linear-gradient(0deg,#102c21ed,#102c2130),url("../recursos/hero-minimarket-rosita.png") 68% center / cover; }
+.acceso-panel { display: grid; align-content: center; background: var(--superficie); padding: clamp(1.2rem,4vw,3rem); }
+.cuenta { width: min(100%,450px); margin-inline: auto; }
+.acceso-panel .cuenta { padding: 0; border: 0; }
+.acceso-panel .campos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.acceso-panel .ancho-completo { grid-column: 1/-1; }
+@media(max-width: 810px) { .productos { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 670px) {
+  .pedido, .informacion, .tienda .acceso-tienda { grid-template-columns: minmax(0,1fr); }
+  .acceso-imagen { min-height: 235px; }
+  .portada { min-height: 365px; }
+  .categorias { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 380px) {
+  .productos { grid-template-columns: minmax(0,1fr); }
+  .acceso-panel .campos { grid-template-columns: minmax(0,1fr); }
+}

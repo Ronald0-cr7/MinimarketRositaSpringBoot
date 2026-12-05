@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../recursos/producto.svg" type="image/svg+xml">
+  <title>Inicio | Minimarket Rosita</title>
+  <link rel="stylesheet" href="../../estilos/base.css">
+  <link rel="stylesheet" href="../../estilos/tienda.css">
+<script src="../../js/api/api.js"></script>
+<script src="../../js/api/categorias-api.js"></script>
+<script src="../../js/api/productos-api.js"></script>
+  <script defer src="../../js/datos.js"></script>
+  <script defer src="../../js/comun.js"></script>
+  <script defer src="../../js/tienda.js"></script>
+  <script defer src="../../js/api/auth-api.js"></script>
+  <script defer src="../../js/api/clientes-api.js"></script>
+  <script defer src="../../js/api/carrito-api.js"></script>
+  <script defer src="../../js/api/pedidos-api.js"></script>
+  <script defer src="../../js/api/pagos-api.js"></script>
+</head>
+<body class="tienda">
+<div class="franja"><div class="contenedor">Recojo en tienda y delivery <span>Minimarket Rosita</span></div></div>
+<header class="cabecera"><div class="contenedor cabecera-interior">
+  <a class="marca" href="inicio.html"><span class="marca-icono" aria-hidden="true">✿</span><span>Minimarket <strong>Rosita</strong></span></a>
+  <nav aria-label="Tienda virtual"><a href="inicio.html" aria-current="page">Inicio</a>
+    <a href="catalogo.html">Productos</a>
+    <a href="mis-pedidos.html">Mis pedidos</a>
+    <a href="login.html">Mi cuenta</a>
+    <a href="carrito.html">Carrito</a></nav>
+</div></header>
+<main class="contenedor" data-seccion="inicio" data-ruta="">
+<section class="portada">
+  <div class="portada-texto">
+    <span class="etiqueta">TU MINIMARKET DE BARRIO</span>
+    <h1>Un poco de todo,<br><em>cerquita de ti.</em></h1>
+    <p>Encuentra tus productos de siempre y elige entre recoger tu pedido o recibirlo en casa.</p>
+    <a class="boton" href="catalogo.html">Ver productos</a>
+  </div>
+</section>
+<form class="busqueda tarjeta" action="catalogo.html">
+  <input name="buscar" type="search" aria-label="Buscar productos" placeholder="¿Qué estás buscando?">
+  <button>Buscar</button>
+</form>
+<section class="seccion"><span class="etiqueta">EXPLORA LA TIENDA</span><h2>Categorías principales</h2><div id="categorias" class="categorias"></div></section>
+<section class="seccion"><div class="encabezado"><h2>Productos destacados</h2><a class="boton secundario" href="catalogo.html">Ver catálogo</a></div><div id="destacados" class="productos"></div></section>
+<section class="seccion ventajas rejilla">
+  <div><h3>Calidad seleccionada</h3><p class="mensaje">Productos de uso diario para tu hogar.</p></div>
+  <div><h3>Precios convenientes</h3><p class="mensaje">Encuentra alternativas para tu presupuesto.</p></div>
+  <div><h3>Atención cercana</h3><p class="mensaje">Elige recojo o entrega a domicilio.</p></div>
+</section>
+<section class="seccion tarjeta informacion">
+  <div><span class="etiqueta">VISÍTANOS</span><h2>Información de la tienda</h2><img id="foto-tienda" src="../../recursos/hero-minimarket-rosita.png" alt="Interior del minimarket" loading="lazy"><p id="direccion"></p></div>
+  <div><h2>Haz tu pedido</h2><p class="mensaje">Prepara tu carrito y elige cómo recibirlo.</p><a class="boton" href="catalogo.html">Comprar en línea</a></div>
+</section>
+</main>
+<footer><div class="contenedor pie"><div class="marca"><span class="marca-icono" aria-hidden="true">✿</span><span>Minimarket <strong>Rosita</strong></span></div><a href="../../vistas/admin/login.html">Administración</a></div></footer>
+<p id="aviso" role="status"></p>
+</body>
+</html>
