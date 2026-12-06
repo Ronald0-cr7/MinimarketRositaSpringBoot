@@ -82,14 +82,14 @@ public class WebhookPagoController {
                     HttpStatus.UNAUTHORIZED);
         }
 
-        String manifest =
-                "id:" + id.toLowerCase(Locale.ROOT) + ";";
+        String camposFirma = "";
 
         if (requestId != null && !requestId.isBlank()) {
-            manifest += "request-id:" + requestId + ";";
+            camposFirma = "request-id:" + requestId + ";";
         }
 
-        manifest += "ts:" + ts + ";";
+        camposFirma += "ts:" + ts + ";";
+        String manifest = "id:" + id + ";" + camposFirma;
 
         Mac mac = Mac.getInstance("HmacSHA256");
 
@@ -102,7 +102,15 @@ public class WebhookPagoController {
 
         byte[] recibida = HexFormat.of().parseHex(v1);
 
-        if (!MessageDigest.isEqual(calculada, recibida)) {
+        boolean coincide = MessageDigest.isEqual(calculada, recibida);
+        // El SDK de Orders usa el ID original. Conservar también la variante normalizada.
+        String idNormalizado = id.toLowerCase(Locale.ROOT);
+        if (!coincide && !id.equals(idNormalizado)) {
+            String manifestNormalizado = "id:" + idNormalizado + ";" + camposFirma;
+            coincide = MessageDigest.isEqual(
+                    mac.doFinal(manifestNormalizado.getBytes(StandardCharsets.UTF_8)), recibida);
+        }
+        if (!coincide) {
 
             log.warn("WEBHOOK MP: firma incorrecta");
 
