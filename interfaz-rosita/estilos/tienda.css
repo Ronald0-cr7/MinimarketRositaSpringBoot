@@ -160,3 +160,11 @@
   .productos { grid-template-columns: minmax(0,1fr); }
   .acceso-panel .campos { grid-template-columns: minmax(0,1fr); }
 }
+.qr-pago {
+  display: block;
+  width: min(100%, 17rem);
+  height: auto;
+  padding: .5rem;
+  background: #fff;
+  border-radius: .5rem;
+}

@@ -140,3 +140,11 @@
   .bienvenida ul { display: none; }
 }
 @media (max-width: 450px) { .linea { grid-template-columns: minmax(0, 1fr); } }
+.revision-pago-manual {
+  padding-block: 1rem;
+  border-top: 1px solid currentColor;
+}
+
+[data-vista="pagos-manuales"] > .tarjeta + .tarjeta {
+  margin-top: 1rem;
+}

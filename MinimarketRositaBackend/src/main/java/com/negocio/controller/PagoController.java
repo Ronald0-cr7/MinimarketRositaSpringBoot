@@ -18,37 +18,31 @@ public class PagoController {
         this.pagos = pagos;
     }
 
-    @PostMapping("/{pedidoId}")
-    public Map<String, Object> iniciar(@PathVariable UUID pedidoId, Authentication autenticacion, HttpServletRequest solicitud) {
-        var acceso = acceso(pedidoId, autenticacion, solicitud);
-        return pagos.iniciar(pedidoId, acceso.cliente(), acceso.correoInvitado());
-    }
-
     @GetMapping("/{pedidoId}")
     public Map<String, Object> estado(@PathVariable UUID pedidoId, Authentication autenticacion, HttpServletRequest solicitud) {
-        return pagos.estado(pedidoId, acceso(pedidoId, autenticacion, solicitud).cliente());
+        return pagos.estado(pedidoId, clienteParaPago(pedidoId, autenticacion, solicitud));
     }
 
     @GetMapping("/{pedidoId}/pedido")
     public Map<String, Object> pedido(@PathVariable UUID pedidoId, Authentication autenticacion, HttpServletRequest solicitud) {
-        return pagos.resumenPedido(pedidoId, acceso(pedidoId, autenticacion, solicitud).cliente());
+        return pagos.resumenPedido(pedidoId, clienteParaPago(pedidoId, autenticacion, solicitud));
     }
 
     static String claveInvitado(UUID pedidoId) {
         return "pagoInvitado:" + pedidoId;
     }
 
-    private Acceso acceso(UUID pedidoId, Authentication autenticacion, HttpServletRequest solicitud) {
+    static UUID clienteParaPago(UUID pedidoId, Authentication autenticacion, HttpServletRequest solicitud) {
         var sesion = solicitud.getSession(false);
-        if (sesion != null && sesion.getAttribute(claveInvitado(pedidoId)) instanceof String correo) {
-            return new Acceso(null, correo);
+        if (sesion != null && (Boolean.TRUE.equals(sesion.getAttribute(claveInvitado(pedidoId)))
+                || sesion.getAttribute(claveInvitado(pedidoId)) instanceof String)) {
+            return null;
         }
         if (autenticacion != null && autenticacion.getAuthorities().stream()
                 .anyMatch(autoridad -> "ROLE_CLIENTE".equals(autoridad.getAuthority()))) {
-            return new Acceso(UUID.fromString(autenticacion.getName()), null);
+            return UUID.fromString(autenticacion.getName());
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Abre el pago desde el navegador donde registraste el pedido");
     }
 
-    private record Acceso(UUID cliente, String correoInvitado) {}
 }

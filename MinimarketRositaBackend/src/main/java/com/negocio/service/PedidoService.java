@@ -36,13 +36,15 @@ public class PedidoService {
     private final EntityManager entityManager;
     private final ReservaStockRepository reservaRepository;
     private final PagoService pagos;
+    private final PagoManualService pagosManuales;
     public PedidoService(
             PedidoRepository pedidoRepository,
             PedidoDetalleRepository detalleRepository,
             ProductoRepository productoRepository,
             MovimientoInventarioRepository movimientoRepository,
             VentaRepository ventaRepository,
-            EntityManager entityManager, ReservaStockRepository reservaRepository, PagoService pagos) {
+            EntityManager entityManager, ReservaStockRepository reservaRepository, PagoService pagos,
+            PagoManualService pagosManuales) {
         this.pedidoRepository = pedidoRepository;
         this.detalleRepository = detalleRepository;
         this.productoRepository = productoRepository;
@@ -51,6 +53,7 @@ public class PedidoService {
         this.entityManager = entityManager;
         this.reservaRepository = reservaRepository;
         this.pagos = pagos;
+        this.pagosManuales = pagosManuales;
     }
     // LISTAR PEDIDOS
     public List<Pedido> listarPedidos() {
@@ -97,13 +100,6 @@ public class PedidoService {
 
     private Pedido registrar(PedidoRequest datos, UUID carritoId, UUID cuentaClienteId) {
         validarDatos(datos);
-        if ("MERCADO_PAGO".equalsIgnoreCase(datos.getMetodoPago().trim()) && cuentaClienteId == null) {
-            String correo = datos.getCorreoPago() == null ? "" : datos.getCorreoPago().trim();
-            if (carritoId == null || correo.length() > 254 || !correo.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indica un correo válido para pagar el pedido como invitado");
-            }
-        }
-        if ("MERCADO_PAGO".equalsIgnoreCase(datos.getMetodoPago().trim())) pagos.verificarConfiguracionCheckout();
         Map<Long, Integer> cantidades = new TreeMap<>();
         for (PedidoDetalleRequest item : datos.getDetalles()) {
             if (item == null ||
@@ -130,6 +126,11 @@ public class PedidoService {
                 .trim().toUpperCase(Locale.ROOT);
         String metodoPago = datos.getMetodoPago()
                 .trim().toUpperCase(Locale.ROOT);
+        boolean pagoManual = PagoManualService.esManual(metodoPago);
+        if (carritoId != null && !"EFECTIVO".equals(metodoPago) && !pagoManual) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Medio de pago no disponible en la tienda");
+        }
+        if (pagoManual && carritoId == null) throw conflicto("Registra este pedido desde el carrito del comprador");
         BigDecimal costoDelivery = BigDecimal.ZERO;
         // CONSULTAR COSTO REAL DE DELIVERY
         if ("DELIVERY".equals(tipoEntrega)) {
@@ -225,6 +226,9 @@ public class PedidoService {
             producto.setStock(producto.getStock() - cantidad);
             productoRepository.save(producto);
         }
+        if (pagoManual && subtotal.add(costoDelivery).stripTrailingZeros().scale() > 2) {
+            throw conflicto("Hay un precio que no puede cobrarse en céntimos. Comunícate con la tienda.");
+        }
         pedido.setSubtotal(
                 subtotal);
         // GUARDAR PEDIDO
@@ -248,6 +252,9 @@ public class PedidoService {
             reservaRepository.flush();
         }
         entityManager.refresh(pedido);
+        if (pagoManual) {
+            pagosManuales.guardarDestinos(pedido.getId(), metodoPago);
+        }
         return pedido;
     }
     // Bloquear el pedido durante cualquier transición de estado.
@@ -306,12 +313,19 @@ public class PedidoService {
     }
 
     @Transactional
+    public Pedido cancelarConDevolucionManual(UUID pago, Long admin, BigDecimal monto, String operacion) {
+        UUID id = pagosManuales.registrarDevolucion(pago, admin, monto, operacion);
+        return cancelarPedido(id);
+    }
+
+    @Transactional
     public Pedido cancelarPedido(UUID id) {
         Pedido pedido = bloquearPedido(id);
         if (!"Pendiente".equals(pedido.getEstado()) &&
                 !"Confirmado".equals(pedido.getEstado())) {
             throw conflicto("El pedido no puede ser cancelado");
         }
+        if (PagoManualService.esManual(pedido.getMetodoPago())) pagosManuales.verificarCancelacion(id);
         Map<Long, Integer> cantidades = new TreeMap<>();
         for (MovimientoInventario salida : verificarSalidas(pedido)) {
             cantidades.merge(salida.getProducto().getId(),
@@ -354,6 +368,10 @@ public class PedidoService {
     }
 
     private void verificarPago(Pedido pedido) {
+        if (PagoManualService.esManual(pedido.getMetodoPago())) {
+            pagosManuales.exigirAprobado(pedido.getId(), pedido.getMetodoPago(), pedido.getTotalEstimado());
+            return;
+        }
         if (!"MERCADO_PAGO".equals(pedido.getMetodoPago())) return;
         long aprobados = ((Number) entityManager.createNativeQuery("SELECT count(*) FROM public.pagos WHERE pedido_id=:id AND estado='Aprobado' AND ambiente='Produccion' AND mp_status='processed' AND mp_status_detail='accredited' AND moneda='PEN' AND monto=:monto")
             .setParameter("id", pedido.getId()).setParameter("monto", pedido.getTotalEstimado()).getSingleResult()).longValue();
@@ -418,7 +436,7 @@ public class PedidoService {
                     "YAPE",
                     "PLIN",
                     "TARJETA",
-                    "OTRO", "MERCADO_PAGO"
+                    "OTRO", "YAPE_QR", "TRANSFERENCIA"
             ).contains(datos.getMetodoPago().trim()
                     .toUpperCase(Locale.ROOT))) {
             throw new ResponseStatusException(

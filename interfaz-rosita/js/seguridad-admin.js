@@ -119,6 +119,10 @@ async function iniciarAdministracion() {
         if (vista === "usuarios") cargas.push(cargarUsuariosAdmin());
         if ((await Promise.all(cargas)).includes(false)) throw new Error("No se pudieron cargar los datos.");
         await cargarScript("../../js/administracion.js");
+        if (vista === "pagos-manuales") {
+            await cargarScript("../../js/pagos-manuales-admin.js");
+            return;
+        }
         await cargarScript("../../js/formularios.js");
         await cargarScript("../../js/indicadores.js");
     } catch (error) {

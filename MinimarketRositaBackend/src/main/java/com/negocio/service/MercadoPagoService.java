@@ -31,17 +31,6 @@ public class MercadoPagoService {
         return ambiente;
     }
     @SuppressWarnings("unchecked")
-    public Map<String,Object> crear(Map<String,Object> datos, String clave) {
-        ambiente();
-        try {
-            return http.post().header("Authorization","Bearer " + token.trim())
-                .header("X-Idempotency-Key",clave).contentType(MediaType.APPLICATION_JSON)
-                .body(datos).retrieve().requiredBody(Map.class);
-        } catch (RestClientException error) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No se pudo iniciar el pago en Mercado Pago", error);
-        }
-    }
-    @SuppressWarnings("unchecked")
     public Map<String,Object> consultar(String id) {
         ambiente();
         validarId(id);

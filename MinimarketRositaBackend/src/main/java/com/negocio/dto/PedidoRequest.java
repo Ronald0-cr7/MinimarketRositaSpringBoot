@@ -13,7 +13,6 @@ public class PedidoRequest {
     private BigDecimal latitud;
     private BigDecimal longitud;
     private String metodoPago;
-    private String correoPago;
     private String observaciones;
     private UUID carritoId;
 
@@ -80,14 +79,6 @@ public class PedidoRequest {
 
     public void setMetodoPago(String metodoPago) {
         this.metodoPago = metodoPago;
-    }
-
-    public String getCorreoPago() {
-        return correoPago;
-    }
-
-    public void setCorreoPago(String correoPago) {
-        this.correoPago = correoPago;
     }
 
     public String getObservaciones() {

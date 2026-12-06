@@ -23,7 +23,8 @@ class PedidoServiceStockTest {
     private final PedidoDetalleRepository detalles = mock(PedidoDetalleRepository.class);
     private final MovimientoInventarioRepository movimientos = mock(MovimientoInventarioRepository.class);
     private final PedidoService servicio = new PedidoService(pedidos, detalles, productos, movimientos,
-            mock(VentaRepository.class), mock(EntityManager.class), mock(ReservaStockRepository.class), mock(PagoService.class));
+            mock(VentaRepository.class), mock(EntityManager.class), mock(ReservaStockRepository.class),
+            mock(PagoService.class), mock(PagoManualService.class));
     private final Pedido pedido = new Pedido();
     private final Producto producto = new Producto();
 

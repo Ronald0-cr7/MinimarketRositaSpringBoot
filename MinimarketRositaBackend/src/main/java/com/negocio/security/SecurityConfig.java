@@ -287,7 +287,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/tienda", "/api/tienda/**").access(adminActivo)
                 .requestMatchers(HttpMethod.POST, "/api/webhook/mercadopago").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/pagos/*", "/api/pagos/*/pedido").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/pagos/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/pagos-manuales/metodos", "/api/pagos-manuales/*",
+                        "/api/pagos-manuales/*/qr/*").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/pagos-manuales/*").permitAll()
+                .requestMatchers("/api/admin/pagos-manuales", "/api/admin/pagos-manuales/**").access(adminActivo)
                 .anyRequest().denyAll()
                 
                 

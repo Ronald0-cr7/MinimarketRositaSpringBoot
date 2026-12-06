@@ -3,9 +3,6 @@
 // CONFIGURACION DEL CARRITO
 // ==========================================
 
-const mercadoPago = "Mercado Pago";
-const metodosTienda = [...pagos, mercadoPago];
-
 const telefonoPeru =
     'required autocomplete="tel" maxlength="9" ' +
     'pattern="9[0-9]{8}" inputmode="numeric"';
@@ -320,16 +317,15 @@ async function mostrarCarrito(borrador = {}) {
 
                     </div>
 
-                    ${selector(
-                        "Método de pago",
-                        "pago",
-                        metodosTienda,
-                        borrador.pago
-                    )}
-
-                    ${cuenta.id ? "" : '<div id="correo-pago" hidden>' +
-                        campo("Correo para Mercado Pago", "correoPago", "email", borrador.correoPago, 'maxlength="254"') +
-                        '</div>'}
+                    <label>Método de pago
+                        <select name="pago" aria-describedby="estado-metodos-pago">
+                            <option>Efectivo</option>
+                            ${Object.values(metodosPagoManual).map(nombre =>
+                                `<option value="${escapar(nombre)}" disabled>${escapar(nombre)}</option>`).join("")}
+                        </select>
+                    </label>
+                    <p id="estado-metodos-pago" class="mensaje" role="status"></p>
+                    <button id="recargar-metodos-pago" class="secundario" type="button" hidden>Reintentar carga de pagos</button>
 
                     <label>
 
@@ -373,6 +369,9 @@ async function mostrarCarrito(borrador = {}) {
     const formulario = document.querySelector(
         "#formulario-pedido"
     );
+    const recargarMetodos = formulario.querySelector("#recargar-metodos-pago");
+    recargarMetodos.onclick = () => cargarMetodosCheckout(formulario, formulario.elements.pago.value);
+    cargarMetodosCheckout(formulario, borrador.pago);
 
     // ======================================
     // ACTUALIZAR RESUMEN
@@ -380,7 +379,7 @@ async function mostrarCarrito(borrador = {}) {
 
     function actualizarResumen() {
 
-        const {entrega, pago} = datoFormulario(formulario);
+        const {entrega} = datoFormulario(formulario);
 
         const delivery = entrega === "Delivery";
 
@@ -390,12 +389,6 @@ async function mostrarCarrito(borrador = {}) {
         ).hidden = !delivery;
 
         formulario.elements.direccion.required = delivery;
-        const correoPago = formulario.elements.correoPago;
-        if (correoPago) {
-            const necesitaCorreo = pago === mercadoPago;
-            formulario.querySelector("#correo-pago").hidden = !necesitaCorreo;
-            correoPago.required = necesitaCorreo;
-        }
 
         contenidoTienda.querySelector(
             "#resumen"
@@ -584,7 +577,6 @@ contenidoTienda.querySelector(
         try {
             const campos = datoFormulario(formulario);
             const datos = datosPedido(campos);
-            if (!cuenta.id && datos.metodoPago === "MERCADO_PAGO") datos.correoPago = campos.correoPago.trim();
             if (datos.tipoEntrega === "DELIVERY" && borrador.latitud != null) {
                 datos.latitud = borrador.latitud;
                 datos.longitud = borrador.longitud;
@@ -603,6 +595,28 @@ contenidoTienda.querySelector(
     };
 }
 
+async function cargarMetodosCheckout(formulario, preferido) {
+    const selector = formulario.elements.pago;
+    const mensaje = formulario.querySelector("#estado-metodos-pago");
+    const reintentar = formulario.querySelector("#recargar-metodos-pago");
+    reintentar.hidden = true;
+    mensaje.textContent = "Consultando disponibilidad de Yape y transferencia…";
+    try {
+        const activos = new Set(await consultarMetodosPagoManuales());
+        for (const [codigo, nombre] of Object.entries(metodosPagoManual)) {
+            const opcion = [...selector.options].find(item => item.value === nombre);
+            opcion.disabled = !activos.has(codigo);
+            opcion.textContent = opcion.disabled ? nombre + " (no disponible)" : nombre;
+        }
+        const disponibles = [...selector.options].filter(opcion => !opcion.disabled);
+        if (preferido && disponibles.some(opcion => opcion.value === preferido)) selector.value = preferido;
+        mensaje.textContent = disponibles.length === 1 ? "La tienda aún no habilitó Yape ni transferencia." : "";
+    } catch {
+        mensaje.textContent = "No se pudo consultar Yape ni transferencia. Puedes reintentar.";
+        reintentar.hidden = false;
+    }
+}
+
 function mostrarPedidoRegistrado(pedido, conCuenta) {
     const codigo = pedido.numero || pedido.id;
     const negocio = leerDatos("tienda").whatsapp;
@@ -619,12 +633,14 @@ function mostrarPedidoRegistrado(pedido, conCuenta) {
         ? `<a class="boton" href="https://wa.me/${negocio}?text=${encodeURIComponent(mensaje)}"
               target="_blank" rel="noopener">Abrir WhatsApp con el pedido</a>`
         : '<p class="mensaje">La tienda todavía no tiene un número de WhatsApp configurado.</p>';
-    const enlacePedido = conCuenta || pedido.metodoPago === "MERCADO_PAGO"
-        ? `<a class="boton secundario" href="${pedido.metodoPago === "MERCADO_PAGO" ? "resultado-pago" : "detalle-pedido"}.html?id=${encodeURIComponent(pedido.id)}">${pedido.metodoPago === "MERCADO_PAGO" ? "Continuar a Mercado Pago" : "Ver detalle"}</a>`
+    const pagoManual = Boolean(metodosPagoManual[pedido.metodoPago]);
+    const enlacePedido = conCuenta || pagoManual
+        ? `<a class="boton ${pagoManual ? "" : "secundario"}" href="${pagoManual ? "resultado-pago" : "detalle-pedido"}.html?id=${encodeURIComponent(pedido.id)}">${pagoManual ? "Ver datos y registrar pago" : "Ver detalle"}</a>`
         : '<a class="boton secundario" href="catalogo.html">Volver al catálogo</a>';
     contenidoTienda.innerHTML = `<section class="tarjeta">
         <h2>Pedido registrado</h2>
         <p>Pedido ${escapar(codigo)} · Total ${dinero(pedido.totalEstimado)}</p>
+        ${pagoManual && !conCuenta ? "<p>Abre el pago desde este mismo navegador.</p>" : ""}
         ${conCuenta ? "" : "<p>Guarda el código de tu pedido para consultarlo con la tienda.</p>"}
         <div class="acciones">${enlacePedido}${whatsapp}</div>
     </section>`;

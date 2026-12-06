@@ -7,7 +7,8 @@ import com.negocio.repository.AdminLoginRepository;
 import com.negocio.service.ClienteService;
 import com.negocio.service.LimpiezaReservasService;
 import com.negocio.service.PedidoService;
-import com.negocio.service.PagoService;
+import com.negocio.service.PagoManualService;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,10 +18,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -50,7 +54,7 @@ class MinimarketRositaBackendApplicationTests {
     @MockitoBean LimpiezaReservasService limpieza;
     @MockitoBean ClienteService clientes;
     @MockitoBean PedidoService pedidos;
-    @MockitoBean PagoService pagos;
+    @MockitoBean PagoManualService pagos;
     @MockitoBean AdminLoginRepository administradores;
 
     @Test
@@ -75,6 +79,13 @@ class MinimarketRositaBackendApplicationTests {
         mvc.perform(patch("/api/pedidos/{id}/confirmar", pedido.getId()).session(sesion)
                 .header(actualizado.nombre(), actualizado.token()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("Confirmado"));
+
+        when(pedidos.cancelarPedido(pedido.getId())).thenThrow(new ResponseStatusException(
+                HttpStatus.CONFLICT, "No existe un descuento de stock verificable"));
+        mvc.perform(patch("/api/pedidos/{id}/cancelar", pedido.getId()).session(sesion)
+                .header(actualizado.nombre(), actualizado.token()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No existe un descuento de stock verificable"));
 
         when(administradores.findByCorreoIgnoreCaseAndActivoTrue(admin.getCorreo())).thenReturn(Optional.empty());
         mvc.perform(get("/api/usuarios").session(sesion)).andExpect(status().isForbidden());
@@ -145,31 +156,38 @@ class MinimarketRositaBackendApplicationTests {
     }
 
     @Test
-    void pagoInvitadoSoloSePuedeIniciarYConsultarDesdeSuSesion() throws Exception {
+    void comprobanteInvitadoRequiereLaSesionDelPedidoYCsrf() throws Exception {
         var sesion = new MockHttpSession();
         var carritoId = UUID.randomUUID();
         sesion.setAttribute("carritoId", carritoId);
         sesion.setAttribute("carritoVencimiento", OffsetDateTime.now().plusMinutes(7));
         var pedido = new Pedido();
         pedido.setId(UUID.randomUUID());
-        pedido.setMetodoPago("MERCADO_PAGO");
+        pedido.setMetodoPago("YAPE_QR");
         when(pedidos.registrarDesdeCarrito(any(), eq(carritoId), isNull())).thenReturn(pedido);
-        when(pagos.iniciar(pedido.getId(), null, "invitado@example.test")).thenReturn(Map.of("estado", "Pendiente"));
         when(pagos.estado(pedido.getId(), null)).thenReturn(Map.of("estado", "Pendiente"));
+        var destino = UUID.randomUUID();
+        var imagen = new MockMultipartFile("comprobante", "pago.png", "image/png", new byte[]{1});
 
         var csrf = csrf(sesion);
         mvc.perform(post("/api/carrito/pedido").session(sesion).header(csrf.nombre(), csrf.token())
                 .contentType("application/json").content("""
-                        {"metodoPago":"MERCADO_PAGO","correoPago":"invitado@example.test"}
+                        {"metodoPago":"YAPE_QR"}
                         """)).andExpect(status().isCreated());
-        mvc.perform(post("/api/pagos/{id}", pedido.getId()).session(sesion)).andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/pagos-manuales/{id}", pedido.getId()).file(imagen).session(sesion))
+                .andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/pagos-manuales/{id}", pedido.getId()).file(imagen)
+                .session(sesion).header(csrf.nombre(), csrf.token())
+                .param("destinoId", destino.toString()).param("monto", "1.00").param("operacion", "123456"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/pagos-manuales/{id}", pedido.getId()).session(sesion)).andExpect(status().isOk());
+        mvc.perform(get("/api/pagos-manuales/{id}", pedido.getId())).andExpect(status().isForbidden());
+        mvc.perform(get("/api/pagos-manuales/{id}", UUID.randomUUID()).session(sesion)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/pagos-manuales/{id}/comprobante", UUID.randomUUID()).session(sesion))
+                .andExpect(status().isForbidden());
         mvc.perform(post("/api/pagos/{id}", pedido.getId()).session(sesion).header(csrf.nombre(), csrf.token()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("Pendiente"));
-        mvc.perform(get("/api/pagos/{id}", pedido.getId()).session(sesion)).andExpect(status().isOk());
-        mvc.perform(get("/api/pagos/{id}", pedido.getId())).andExpect(status().isForbidden());
-        mvc.perform(get("/api/pagos/{id}/pedido", pedido.getId())).andExpect(status().isForbidden());
-        mvc.perform(get("/api/pagos/{id}", UUID.randomUUID()).session(sesion)).andExpect(status().isForbidden());
-        verify(pagos).iniciar(pedido.getId(), null, "invitado@example.test");
+                .andExpect(status().isForbidden());
+        verify(pagos).registrar(eq(pedido.getId()), isNull(), eq(destino), eq("123456"), eq(new BigDecimal("1.00")), any());
     }
 
     @Test

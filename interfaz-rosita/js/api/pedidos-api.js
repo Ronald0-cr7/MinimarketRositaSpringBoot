@@ -5,7 +5,8 @@ function normalizarPedido(pedido) {
         telefono: pedido.telefonoContacto,
         entrega: pedido.tipoEntrega === "DELIVERY" ? "Delivery" : "Recojo en tienda",
         direccion: pedido.direccionEntrega,
-        pago: [...pagos, "Mercado Pago", "Otro"].find(metodo => codigoPago(metodo) === pedido.metodoPago) || pedido.metodoPago,
+        pago: ({YAPE_QR: "Yape QR", TRANSFERENCIA: "Transferencia bancaria", MERCADO_PAGO: "Mercado Pago"})[pedido.metodoPago]
+            || [...pagos, "Otro"].find(metodo => codigoPago(metodo) === pedido.metodoPago) || pedido.metodoPago,
         fecha: new Date(pedido.creadoEn).toLocaleString("es-PE", {timeZone: "America/Lima"}),
         total: Number(pedido.totalEstimado)
     };
@@ -20,6 +21,7 @@ function normalizarLineas(detalles) {
 }
 
 function codigoPago(metodo) {
+    if (metodo === "Transferencia bancaria") return "TRANSFERENCIA";
     return metodo.toUpperCase().replaceAll(" ", "_");
 }
 

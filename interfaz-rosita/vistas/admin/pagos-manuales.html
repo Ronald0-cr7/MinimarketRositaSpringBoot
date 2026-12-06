@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../../recursos/producto.svg" type="image/svg+xml">
+  <title>Pagos manuales | Minimarket Rosita</title>
+  <link rel="stylesheet" href="../../estilos/base.css">
+  <link rel="stylesheet" href="../../estilos/administracion.css">
+  <script defer src="../../js/api/api.js"></script>
+  <script defer src="../../js/api/auth-api.js"></script>
+  <script defer src="../../js/api/pagos-api.js"></script>
+  <script defer src="../../js/datos.js"></script>
+  <script defer src="../../js/comun.js"></script>
+  <script defer src="../../js/seguridad-admin.js"></script>
+</head>
+<body class="administracion" data-tema="pedidos" hidden>
+<aside class="lateral">
+  <a class="marca" href="panel.html"><span class="marca-icono" aria-hidden="true">R</span><span>Minimarket <strong>Rosita</strong></span></a>
+  <button type="button" class="boton-menu secundario" aria-controls="navegacion-admin" aria-expanded="false">Menú</button>
+  <nav id="navegacion-admin" aria-label="Administración">
+    <a href="panel.html">Panel de administración</a>
+    <a href="pedidos.html">Pedidos</a>
+    <a href="pagos-manuales.html" aria-current="page">Pagos manuales</a>
+    <a href="ventas.html">Ventas</a>
+  </nav>
+  <a class="salir" href="login.html" data-logout>Cerrar sesión</a>
+</aside>
+<div class="area">
+  <header class="barra"><span>Minimarket Rosita / Administración</span><a href="../tienda/inicio.html">Ver tienda virtual</a></header>
+  <main class="espacio">
+    <div class="encabezado"><h1>Pagos manuales</h1></div>
+    <div id="contenido" data-vista="pagos-manuales">
+      <section class="tarjeta">
+        <h2>Comprobantes</h2>
+        <p>Antes de aprobar, compara el abono de tu cuenta con el monto, el destino y la operación del comprobante.</p>
+        <label>Estado <select id="filtro-pagos-manuales">
+          <option value="true">Pendientes</option>
+          <option value="false">Revisados</option>
+        </select></label>
+        <div id="lista-pagos-manuales"></div>
+        <div class="acciones">
+          <button class="secundario" id="pagos-anterior" type="button" disabled>Anterior</button>
+          <span id="pagos-pagina" aria-live="polite"></span>
+          <button class="secundario" id="pagos-siguiente" type="button" disabled>Siguiente</button>
+        </div>
+      </section>
+      <section class="tarjeta">
+        <h2>Yape y cuentas bancarias</h2>
+        <div id="destinos-pago-manual"></div>
+        <form id="configurar-pago-manual">
+          <label>Medio <select name="metodo">
+            <option value="YAPE_QR">Yape QR</option>
+            <option value="TRANSFERENCIA">Transferencia bancaria</option>
+          </select></label>
+          <label>Titular <input name="titular" maxlength="120" required></label>
+          <label id="archivo-qr-admin">QR oficial de Yape (JPG o PNG, hasta 2 MB)
+            <input name="qr" type="file" accept="image/png,image/jpeg" required>
+          </label>
+          <div id="cuenta-pago-manual" hidden>
+            <label>Banco <input name="banco" maxlength="80"></label>
+            <label>Número de cuenta <input name="cuenta" maxlength="32" inputmode="numeric"></label>
+            <label>CCI (opcional) <input name="cci" maxlength="26" inputmode="numeric"></label>
+          </div>
+          <button type="submit">Guardar destino</button>
+          <p id="configuracion-pago-estado" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<p id="aviso" role="status"></p>
+</body>
+</html>

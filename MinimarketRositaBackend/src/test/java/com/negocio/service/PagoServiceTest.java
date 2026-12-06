@@ -8,11 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -32,22 +30,6 @@ class PagoServiceTest {
         when(bd.queryForList(buscar, pedidoId)).thenReturn(List.of(Map.of(
                 "id", pagoId, "estado", "Pendiente", "mp_order_id", ordenId, "ambiente", "Prueba",
                 "monto", new BigDecimal("25.50"), "idempotency_key", clave)));
-    }
-
-    @Test
-    void produccionRequiereRetornoHttpsYFirmaAntesDeIniciarCheckout() {
-        when(mp.ambiente()).thenReturn("Produccion");
-        ReflectionTestUtils.setField(pagos, "urlRetorno", "");
-        ReflectionTestUtils.setField(pagos, "secretoWebhook", "");
-        assertThrows(ResponseStatusException.class, pagos::verificarConfiguracionCheckout);
-
-        ReflectionTestUtils.setField(pagos, "secretoWebhook", "secret-de-prueba");
-        assertThrows(ResponseStatusException.class, pagos::verificarConfiguracionCheckout);
-        ReflectionTestUtils.setField(pagos, "urlRetorno", "http://tienda.example/resultado-pago.html");
-        assertThrows(ResponseStatusException.class, pagos::verificarConfiguracionCheckout);
-        ReflectionTestUtils.setField(pagos, "urlRetorno", "https://tienda.example/vistas/tienda/resultado-pago.html");
-        assertDoesNotThrow(pagos::verificarConfiguracionCheckout);
-        verifyNoInteractions(bd);
     }
 
     @Test

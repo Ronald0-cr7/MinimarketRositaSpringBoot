@@ -4,6 +4,7 @@ const modulos = [
   ["productos","Inventario","Productos, categorías y existencias"],
   ["ventas","Ventas","Registro e historial de ventas presenciales"],
   ["pedidos","Pedidos","Seguimiento de pedidos de clientes"],
+  ["pagos-manuales","Pagos manuales","Revisión de comprobantes y configuración de Yape y transferencias"],
   ["dashboard-ventas","Dashboard de ventas","Indicadores de ventas presenciales"],
   ["dashboard-pedidos","Dashboard de pedidos","Indicadores y estados de pedidos"],
   ["reportes","Reportes","Descargas por rango de fechas"],
@@ -13,7 +14,7 @@ const modulos = [
 const nombresRegistro = {productos:"producto", ventas:"venta", pedidos:"pedido", usuarios:"usuario"};
 const iconosAdmin = {
   panel:"⌂", productos:"▦", ventas:"◈", pedidos:"☷", "dashboard-ventas":"▥",
-  "dashboard-pedidos":"▤", reportes:"▧", usuarios:"♙", tienda:"◇"
+  "dashboard-pedidos":"▤", reportes:"▧", usuarios:"♙", tienda:"◇", "pagos-manuales":"◈"
 };
 const botonMenu = document.querySelector(".boton-menu");
 if (botonMenu) {

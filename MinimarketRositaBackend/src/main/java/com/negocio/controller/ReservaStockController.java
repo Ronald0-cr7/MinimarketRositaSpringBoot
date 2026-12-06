@@ -13,6 +13,7 @@ import com.negocio.dto.ReservaStockRequest;
 import com.negocio.dto.PedidoRequest;
 import com.negocio.entidades.Pedido;
 import com.negocio.service.PedidoService;
+import com.negocio.service.PagoManualService;
 import com.negocio.service.ClienteService;
 import com.negocio.entidades.ReservaStock;
 import com.negocio.service.ReservaStockService;
@@ -151,8 +152,8 @@ public class ReservaStockController {
                 clienteId = clienteService.activo(UUID.fromString(autenticacion.getName())).getId();
             }
             Pedido pedido = pedidoService.registrarDesdeCarrito(datos, carritoId, clienteId);
-            if (clienteId == null && "MERCADO_PAGO".equals(pedido.getMetodoPago())) {
-                session.setAttribute(PagoController.claveInvitado(pedido.getId()), datos.getCorreoPago().trim());
+            if (clienteId == null && PagoManualService.esManual(pedido.getMetodoPago())) {
+                session.setAttribute(PagoController.claveInvitado(pedido.getId()), Boolean.TRUE);
             }
             session.removeAttribute("carritoId");
             session.removeAttribute("carritoVencimiento");
