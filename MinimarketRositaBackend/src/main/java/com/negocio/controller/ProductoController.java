@@ -1,6 +1,9 @@
 package com.negocio.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.beans.BeanUtils;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -36,8 +39,22 @@ public class ProductoController {
     // LISTAR CATALOGO PUBLICO
     @GetMapping("/catalogo")
     public List<Producto> listarCatalogo() {
-        return productoRepository
-                .findByActivoTrueAndEliminadoFalseAndCategoria_ActivoTrue();
+        var productos = productoRepository.findByActivoTrueAndEliminadoFalseAndCategoria_ActivoTrue();
+        var disponibles = disponibilidadCatalogo();
+        return productos.stream().map(producto -> {
+            // La disponibilidad solo se aplica a la copia enviada al cliente.
+            Producto copia = new Producto();
+            BeanUtils.copyProperties(producto, copia);
+            copia.setStock(disponibles.getOrDefault(producto.getId(), 0));
+            return copia;
+        }).toList();
+    }
+
+    @GetMapping(value = "/catalogo", params = "disponibilidad")
+    public Map<Long, Integer> disponibilidadCatalogo() {
+        return productoRepository.disponibilidadCatalogo().stream()
+                .collect(Collectors.toMap(ProductoRepository.Disponibilidad::getId,
+                        fila -> Math.toIntExact(Math.max(0L, fila.getDisponible()))));
     }
 
     // FILTRAR POR CATEGORIA

@@ -21,7 +21,65 @@
 .cabecera nav { display: flex; flex-wrap: wrap; gap: .25rem; }
 .cabecera nav a { color: var(--tinta); padding: .48rem .62rem; border-radius: 7px; font-size: .9rem; font-weight: 650; }
 .cabecera nav a[aria-current], .cabecera nav a:hover { background: #20354a; color: var(--verde); text-decoration: none; }
-.cabecera nav a[href$="carrito.html"] { background: var(--boton); color: white; }
+.cabecera nav a[href$="carrito.html"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  background: var(--boton);
+  color: white;
+  font-size: 0;
+}
+.cabecera nav a[href$="carrito.html"]::before,
+.carrito-flotante::before {
+  content: "";
+  width: 1.45rem;
+  height: 1.45rem;
+  background: url("../recursos/carrito.svg") center / contain no-repeat;
+}
+.cabecera nav a[data-cantidad]::after {
+  content: attr(data-cantidad);
+  font-size: .8rem;
+  line-height: 1;
+}
+.carrito-flotante {
+  position: fixed;
+  z-index: 4;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--verde);
+  background: var(--boton);
+  box-shadow: 0 6px 20px #0006;
+  font-size: 0;
+}
+.carrito-flotante::before { width: 1.75rem; height: 1.75rem; }
+.carrito-flotante:is(:hover, :focus-visible) {
+  background: #098389;
+  outline: 2px solid var(--verde);
+  outline-offset: 3px;
+}
+.carrito-flotante[data-cantidad]::after {
+  content: attr(data-cantidad);
+  position: absolute;
+  top: -.35rem;
+  right: -.35rem;
+  min-width: 1.55rem;
+  padding: 0 .35rem;
+  border-radius: 1rem;
+  background: var(--rosa);
+  color: var(--fondo);
+  font: bold .85rem/1.55rem system-ui;
+  text-align: center;
+}
+.tienda:has(.carrito-flotante) #aviso {
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+.tienda:has(.carrito-flotante) { padding-bottom: 5.5rem; }
 .tienda .marca-icono { background: #ea5985; color: #fff; }
 .tienda .marca strong { color: var(--verde); display: block; line-height: 1.1; }
 .tienda .tarjeta, .tienda dialog { background: var(--superficie); color: var(--tinta); border-color: var(--borde); }

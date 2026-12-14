@@ -23,6 +23,20 @@ public interface ProductoRepository
 
     // CATALOGO PUBLICO
 
+    interface Disponibilidad {
+        Long getId();
+        Long getDisponible();
+    }
+
+    @Query("""
+        select p.id as id, p.stock - coalesce(sum(r.cantidad), 0L) as disponible
+        from Producto p
+        left join ReservaStock r on r.producto = p and r.expiraEn > CURRENT_TIMESTAMP
+        where p.activo = true and p.eliminado = false and p.categoria.activo = true
+        group by p.id, p.stock
+        """)
+    List<Disponibilidad> disponibilidadCatalogo();
+
     List<Producto>
         findByActivoTrueAndEliminadoFalseAndCategoria_ActivoTrue();
 

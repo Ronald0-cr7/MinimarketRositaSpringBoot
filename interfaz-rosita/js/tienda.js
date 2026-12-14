@@ -20,12 +20,15 @@ async function actualizarCarrito() {
         );
 
         document.querySelectorAll(
-            'nav a[href$="carrito.html"]'
+            'nav a[href$="carrito.html"], .carrito-flotante'
         ).forEach(enlace => {
 
             enlace.textContent = cantidad > 0
                 ? `Carrito (${cantidad})`
                 : "Carrito";
+            enlace.setAttribute("aria-label", enlace.textContent);
+            if (cantidad > 0) enlace.dataset.cantidad = cantidad;
+            else delete enlace.dataset.cantidad;
         });
 
     } catch (error) {
@@ -36,6 +39,30 @@ async function actualizarCarrito() {
 // ==========================================
 // PRODUCTOS REALES DISPONIBLES
 // ==========================================
+
+let disponibilidad = null;
+let consultaStock = 0;
+
+function stockActual(producto) {
+    return disponibilidad ? disponibilidad[producto.id] ?? 0 : producto.stock;
+}
+
+async function refrescarStock() {
+    const consulta = ++consultaStock;
+    try {
+        const datos = await consultarAPI("/productos/catalogo?disponibilidad=true");
+        if (consulta !== consultaStock || Array.isArray(datos)) return;
+        disponibilidad = datos;
+        document.querySelectorAll("[data-agregar]").forEach(boton => {
+            const stock = datos[boton.dataset.agregar] ?? 0;
+            boton.previousElementSibling.textContent = stock ? "Disponibles: " + stock : "Agotado";
+            boton.disabled = !stock;
+            boton.textContent = stock ? "Agregar al carrito" : "Sin stock";
+        });
+    } catch (error) {
+        console.error("No se pudo actualizar el stock", error);
+    }
+}
 
 function disponiblesTienda() {
 
@@ -57,6 +84,7 @@ function tarjetasProductos(productos) {
     }
 
     return productos.map(producto => {
+        const stock = stockActual(producto);
 
 const imagen = producto.imagen
     ? `<img
@@ -88,16 +116,16 @@ const imagen = producto.imagen
                     <strong>${dinero(producto.precio)}</strong>
 
                     <p class="mensaje">
-                        ${producto.stock
-                            ? "Disponibles: " + producto.stock
+                        ${stock
+                            ? "Disponibles: " + stock
                             : "Agotado"}
                     </p>
 
                     <button
                         data-agregar="${producto.id}"
-                        ${producto.stock ? "" : "disabled"}>
+                        ${stock ? "" : "disabled"}>
 
-                        ${producto.stock
+                        ${stock
                             ? "Agregar al carrito"
                             : "Sin stock"}
 
@@ -477,7 +505,7 @@ document.addEventListener("click", async evento => {
         item => item.id === Number(boton.dataset.agregar)
     );
 
-    if (!producto?.stock) {
+    if (!producto || !stockActual(producto)) {
         return avisar("Producto no disponible.");
     }
 
@@ -496,13 +524,14 @@ document.addEventListener("click", async evento => {
 
         await reservarProducto(producto.id, cantidad);
 
-        await actualizarCarrito();
+        await Promise.all([actualizarCarrito(), refrescarStock()]);
 
         avisar(producto.nombre + " se añadió al carrito.");
 
     } catch (error) {
 
         if (error.status === 409) {
+            await refrescarStock();
             avisar("Stock insuficiente o reserva vencida.");
         } else {
             avisar("No se pudo agregar el producto.");
@@ -513,7 +542,7 @@ document.addEventListener("click", async evento => {
     } finally {
 
         agregandoProducto = false;
-        boton.disabled = false;
+        boton.disabled = !stockActual(producto);
     }
 });
 
@@ -612,6 +641,16 @@ function mostrarCarruselCategorias(fotoTienda) {
 }
 
 async function iniciarTienda() {
+    const carrito = document.querySelector('.cabecera nav a[href$="carrito.html"]');
+    if (carrito && ["index", "inicio", "catalogo"].includes(vistaTienda)) {
+        const flotante = carrito.cloneNode(true);
+        flotante.className = "carrito-flotante";
+        flotante.title = "Ver mi carrito";
+        document.body.append(flotante);
+        window.addEventListener("pageshow", evento => {
+            if (evento.persisted) actualizarCarrito();
+        });
+    }
     try {
         await cargarSesionTienda();
     } catch (error) {
@@ -693,6 +732,17 @@ async function iniciarTienda() {
     if (vistaTienda === "catalogo") {
 
         mostrarCatalogo(disponiblesTienda());
+    }
+
+    if (["inicio", "catalogo"].includes(vistaTienda)) {
+        const sincronizar = () => {
+            if (!document.hidden && !agregandoProducto) refrescarStock();
+        };
+        setInterval(sincronizar, 10000);
+        document.addEventListener("visibilitychange", sincronizar);
+        window.addEventListener("pageshow", evento => {
+            if (evento.persisted) sincronizar();
+        });
     }
 
     // Mostrar carrito con productos reales

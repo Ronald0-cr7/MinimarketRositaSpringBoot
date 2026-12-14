@@ -91,11 +91,39 @@
 .administracion .encabezado.acciones { justify-content: flex-start; }
 .administracion #aviso { color: var(--tinta); background: var(--lateral); border: 1px solid var(--borde); }
 .resultados { margin-top: 1rem; }
-.modulos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); }
-.modulos a { display: grid; gap: .25rem; color: var(--tinta); align-content: start; }
-.modulos a:hover { border-color: var(--acento); text-decoration: none; }
+[data-vista="panel"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+}
+[data-vista="panel"] > .rejilla {
+  gap: clamp(1rem, 2vw, 1.5rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1000px) {
+  [data-vista="panel"] > .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  [data-vista="panel"] > .rejilla { grid-template-columns: minmax(0, 1fr); }
+}
+.modulos a { display: grid; gap: .5rem; color: var(--tinta); align-content: start; }
+.modulos h2 { margin: 0; }
+.modulos a:is(:hover, :focus-visible) {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 5%, var(--superficie));
+  text-decoration: none;
+}
 .modulos p { color: var(--suave); margin: 0; }
-.modulos .icono-menu { font-size: 1.25rem; margin-bottom: .5rem; }
+.modulos .icono-menu {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--acento) 10%, var(--superficie));
+  font-size: 1.25rem;
+  margin-bottom: .25rem;
+}
 .indicador { display: grid; gap: .26rem; }
 .indicador span { font-size: .925rem; color: var(--suave); }
 .indicador strong { color: var(--tinta); font-size: 1.6rem; }
